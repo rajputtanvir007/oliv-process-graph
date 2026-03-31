@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Process Graph — Oliv Advantage</title>
+  <style>
+    @font-face {
+      font-family: 'Mona Sans';
+      src: url('https://cdn.jsdelivr.net/npm/@github/mona-sans@1.0.1/dist/variable/MonaSans[wdth,wght].woff2') format('woff2-variations');
+      font-weight: 100 900;
+      font-stretch: 75% 125%;
+      font-display: swap;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --font: 'Mona Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --bg: #000000;
+      --white: #ffffff;
+      --w70: rgba(255,255,255,0.70);
+      --w45: rgba(255,255,255,0.45);
+      --w15: rgba(255,255,255,0.15);
+      --w08: rgba(255,255,255,0.08);
+      --lime: #bff102;
+      --purple: #996aff;
+      --purple-dark: #5737ee;
+      --purple-mid: #795ced;
+      --p-grad: linear-gradient(99.2deg, #996aff 0.91%, #5737ee 50.71%, #795ced 102.13%);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font);
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── LAYOUT ── */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 80px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(153,106,255,0.35) 20%,
+        rgba(87,55,238,0.6) 50%,
+        rgba(153,106,255,0.35) 80%,
+        transparent 100%);
+    }
+
+    /* ── EYEBROW ── */
+    .eyebrow {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 20px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      height: 72px;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: -0.3px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--w70);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 100px;
+      font-family: var(--font);
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s, transform 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-sm { height: 42px; padding: 0 22px; font-size: 14px; }
+    .btn-lg { height: 52px; padding: 0 36px; font-size: 16px; }
+    .btn-purple {
+      background: var(--p-grad);
+      border: none;
+      color: #fff;
+      box-shadow: inset 0 -3px 2px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.2);
+    }
+    .btn-purple.btn-lg { box-shadow: inset 0 -3px 2px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.2), 0 8px 32px rgba(87,55,238,0.3); }
+    .btn-purple:hover { opacity: 0.9; }
+    .btn-outline {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+    /* ═══════════════════════════════════
+       HERO
+    ═══════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 80px 100px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-orb {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%,
+        rgba(153,106,255,0.38) 0%,
+        rgba(87,55,238,0.22) 30%,
+        rgba(87,55,238,0.06) 58%,
+        transparent 72%);
+      filter: blur(32px);
+      pointer-events: none;
+    }
+    .hero-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(191,241,2,0.07);
+      border: 1px solid rgba(191,241,2,0.22);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 40px;
+    }
+    .pulse {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--lime);
+      flex-shrink: 0;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.65); }
+    }
+    #hero h1 {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(56px, 8vw, 96px);
+      font-weight: 600;
+      line-height: 1.03;
+      letter-spacing: -3.5px;
+      color: var(--white);
+      max-width: 860px;
+      margin-bottom: 28px;
+    }
+    #hero p {
+      position: relative;
+      z-index: 1;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--w70);
+      max-width: 500px;
+    }
+
+    /* ═══════════════════════════════════
+       PROBLEM
+    ═══════════════════════════════════ */
+    #problem { padding: 120px 0; }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .problem-text h2 {
+      font-size: 48px;
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -1.8px;
+      margin-bottom: 24px;
+    }
+    .problem-text p {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--w70);
+    }
+    .prob-cards { display: flex; flex-direction: column; gap: 12px; }
+    .prob-card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 24px 28px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.25s;
+    }
+    .prob-card:hover { border-color: rgba(255,255,255,0.15); }
+    .prob-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .x-icon {
+      flex-shrink: 0;
+      width: 26px; height: 26px;
+      border-radius: 7px;
+      background: rgba(220,60,40,0.1);
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 3px;
+    }
+    .prob-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .prob-card p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--w45);
+      padding-left: 40px;
+    }
+
+    /* ═══════════════════════════════════
+       COMPARISON — purple-tinted bg
+    ═══════════════════════════════════ */
+    #comparison {
+      background: linear-gradient(180deg, #000000 0%, #080613 30%, #0a0818 60%, #000000 100%);
+      padding: 120px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .comp-orb {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 900px; height: 600px;
+      background: radial-gradient(ellipse, rgba(87,55,238,0.14) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .comp-hd {
+      text-align: center;
+      margin-bottom: 64px;
+      position: relative;
+      z-index: 1;
+    }
+    .comp-hd h2 {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -1.8px;
+      margin-bottom: 16px;
+    }
+    .comp-hd p { font-size: 20px; color: var(--w70); max-width: 480px; margin: 0 auto; }
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 72px 1fr;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    .vs-panel {
+      padding: 40px 36px;
+      border-radius: 20px;
+    }
+    .vs-panel.left {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .vs-panel.right {
+      background: rgba(87,55,238,0.09);
+      border: 1px solid rgba(153,106,255,0.28);
+      box-shadow: 0 0 64px rgba(87,55,238,0.1);
+    }
+    .vs-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .vs-pill.std { background: rgba(255,255,255,0.07); color: var(--w45); }
+    .vs-pill.pg { background: rgba(153,106,255,0.15); color: #c8aeff; }
+    .vs-panel h3 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.6px;
+      margin-bottom: 28px;
+    }
+    .vs-panel.left h3 { color: var(--w45); }
+    .vs-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .vs-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    .vs-panel.left .vs-list li { color: var(--w45); }
+    .vs-panel.right .vs-list li { color: var(--w70); }
+    .vi {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 800;
+      margin-top: 3px;
+    }
+    .vi.bad { background: rgba(220,60,40,0.14); color: #e05040; }
+    .vi.good { background: rgba(153,106,255,0.18); color: #c8aeff; }
+    .vs-center { display: flex; align-items: center; justify-content: center; }
+    .vs-badge {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--w45);
+      letter-spacing: 1px;
+    }
+
+    /* ═══════════════════════════════════
+       WHAT PROCESS GRAPH IS
+    ═══════════════════════════════════ */
+    #what { padding: 120px 0; text-align: center; }
+    #what h2 {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -1.8px;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #what .lead {
+      font-size: 20px;
+      color: var(--w70);
+      max-width: 580px;
+      margin: 0 auto 14px;
+      line-height: 1.65;
+    }
+    .reality-note {
+      display: block;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--lime);
+      margin-bottom: 56px;
+    }
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(85,85,85,0.25);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--w70);
+      cursor: default;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .tag:hover { border-color: rgba(153,106,255,0.3); color: var(--white); }
+    .tag .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(153,106,255,0.65); flex-shrink: 0; }
+
+    /* ═══════════════════════════════════
+       WHAT THIS UNLOCKS
+    ═══════════════════════════════════ */
+    #unlocks { padding: 120px 0; }
+    .unlocks-hd { text-align: center; margin-bottom: 64px; }
+    .unlocks-hd h2 {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -1.8px;
+      margin-bottom: 16px;
+    }
+    .unlocks-hd p { font-size: 20px; color: var(--w70); max-width: 480px; margin: 0 auto; }
+    .unlock-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .unlock-card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 36px 32px;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, transform 0.2s;
+    }
+    .unlock-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(153,106,255,0.45), transparent);
+    }
+    .unlock-card:hover { border-color: rgba(153,106,255,0.28); transform: translateY(-3px); }
+    .u-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(153,106,255,0.45);
+      margin-bottom: 22px;
+    }
+    .unlock-card h3 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+    .unlock-card p { font-size: 16px; line-height: 1.65; color: var(--w45); }
+    .callout {
+      background: rgba(87,55,238,0.1);
+      border: 1px solid rgba(153,106,255,0.18);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: rgba(200,174,255,0.85);
+      line-height: 1.55;
+      margin-top: 18px;
+    }
+
+    /* ═══════════════════════════════════
+       THREE LAYERS
+    ═══════════════════════════════════ */
+    #layers {
+      padding: 120px 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(10,6,24,0.6) 50%, transparent 100%);
+    }
+    .layers-hd { text-align: center; margin-bottom: 64px; }
+    .layers-hd h2 {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -1.8px;
+      margin-bottom: 16px;
+    }
+    .layers-hd p { font-size: 20px; color: var(--w70); max-width: 440px; margin: 0 auto; }
+    .layer-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .layer-card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 36px 32px;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.25s, transform 0.2s;
+    }
+    .layer-card:hover { border-color: rgba(153,106,255,0.28); transform: translateY(-3px); }
+    .layer-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(153,106,255,0.45);
+      margin-bottom: 20px;
+    }
+    .layer-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: rgba(153,106,255,0.09);
+      border: 1px solid rgba(153,106,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .layer-card h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 12px; }
+    .layer-card p { font-size: 16px; line-height: 1.65; color: var(--w45); margin-bottom: 24px; }
+    .scope {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(153,106,255,0.5);
+      border-top: 1px solid rgba(153,106,255,0.15);
+      padding-top: 18px;
+    }
+
+    /* ═══════════════════════════════════
+       MOAT
+    ═══════════════════════════════════ */
+    #moat {
+      padding: 120px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .moat-orb {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 900px; height: 500px;
+      background: radial-gradient(ellipse, rgba(87,55,238,0.14) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .moat-inner { position: relative; z-index: 1; }
+    .moat-dim {
+      display: block;
+      font-size: clamp(32px, 4.5vw, 56px);
+      font-weight: 600;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      color: var(--w45);
+      margin-bottom: 6px;
+    }
+    .moat-bright {
+      display: block;
+      font-size: clamp(32px, 4.5vw, 56px);
+      font-weight: 600;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      color: var(--white);
+      margin-bottom: 48px;
+    }
+    .moat-rule { width: 56px; height: 1px; background: rgba(255,255,255,0.15); margin: 0 auto 48px; }
+    .moat-body { font-size: 20px; color: var(--w70); max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+    /* ═══════════════════════════════════
+       FINAL CTA
+    ═══════════════════════════════════ */
+    #cta {
+      padding: 120px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        rgba(87,55,238,0.13) 0%,
+        rgba(153,106,255,0.07) 50%,
+        rgba(87,55,238,0.05) 100%);
+    }
+    .cta-line-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(153,106,255,0.5), rgba(87,55,238,0.7), rgba(153,106,255,0.5), transparent);
+    }
+    .cta-inner { position: relative; z-index: 1; text-align: center; }
+    .cta-kicker {
+      display: block;
+      font-size: 16px;
+      font-weight: 400;
+      color: rgba(200,174,255,0.75);
+      margin-bottom: 20px;
+    }
+    #cta h2 {
+      font-size: clamp(40px, 5.5vw, 64px);
+      font-weight: 600;
+      letter-spacing: -2.5px;
+      line-height: 1.06;
+      margin-bottom: 20px;
+    }
+    #cta p {
+      font-size: 20px;
+      color: var(--w70);
+      max-width: 440px;
+      margin: 0 auto 48px;
+      line-height: 1.65;
+    }
+    .cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* ═══════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════ */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 36px 80px;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .f-logo { font-size: 18px; font-weight: 700; color: var(--white); text-decoration: none; }
+    .f-copy { font-size: 13px; color: rgba(255,255,255,0.25); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .wrap { padding: 0 40px; }
+      .nav-inner, footer { padding-left: 40px; padding-right: 40px; }
+      .problem-grid { grid-template-columns: 1fr; gap: 48px; }
+      .vs-grid { grid-template-columns: 1fr; gap: 16px; }
+      .vs-center { padding: 8px 0; }
+      .unlock-cards, .layer-cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .wrap { padding: 0 24px; }
+      .nav-inner { padding: 0 24px; }
+      .nav-links { display: none; }
+      footer { padding: 28px 24px; flex-direction: column; gap: 12px; text-align: center; }
+      #hero { padding: 120px 24px 80px; }
+      #hero h1 { letter-spacing: -2.5px; }
+      #problem, #comparison, #what, #unlocks, #layers, #moat, #cta { padding: 80px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Oliv</a>
+    <ul class="nav-links">
+      <li><a href="#">Solutions</a></li>
+      <li><a href="#">Agents</a></li>
+      <li><a href="#">Oliv Advantage</a></li>
+      <li><a href="#">Pricing</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-outline btn-sm">Try in sandbox</a>
+      <a href="#" class="btn btn-purple btn-sm">Book a 7m chat</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-badge">
+    <span class="pulse"></span>
+    Process Graph
+  </div>
+  <h1>Your company handbook.<br/>Written for agents.</h1>
+  <p>Most AI agents can access your data. Very few actually understand how your company operates. Process Graph is how Oliv agents know the difference.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ PROBLEM ═══ -->
+<section id="problem">
+  <div class="wrap">
+    <div class="problem-grid">
+      <div class="problem-text">
+        <span class="eyebrow">The Gap</span>
+        <h2>Everyone evaluates AI agents the same way. And misses the most important question.</h2>
+        <p>Can it sync with Salesforce? Can it capture calls? Nobody asks the harder one: does this agent actually know how my company works? Not the data. The processes. That is what takes a new account executive 6 to 12 months to learn. It is the one thing most AI agents have never been given.</p>
+      </div>
+      <div class="prob-cards">
+        <div class="prob-card">
+          <div class="prob-card-top">
+            <div class="x-icon">
+              <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+                <path d="M1 1L10 10M10 1L1 10" stroke="#e05040" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>The CRM captures activity. Not judgment.</h3>
+          </div>
+          <p>Your agents see every call and email. They have no idea when to escalate, who signs off, or what actually qualifies at your company.</p>
+        </div>
+        <div class="prob-card">
+          <div class="prob-card-top">
+            <div class="x-icon">
+              <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+                <path d="M1 1L10 10M10 1L1 10" stroke="#e05040" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>The real playbook is not written anywhere useful.</h3>
+          </div>
+          <p>Company handbooks describe how things should work. Agents trained on aspiration behave aspirationally, and incorrectly when reality is different.</p>
+        </div>
+        <div class="prob-card">
+          <div class="prob-card-top">
+            <div class="x-icon">
+              <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+                <path d="M1 1L10 10M10 1L1 10" stroke="#e05040" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Retrieval gives agents documents. Not understanding.</h3>
+          </div>
+          <p>Finding information and knowing what to do with it are different problems. Most enterprise knowledge tools solve the first one.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ COMPARISON ═══ -->
+<section id="comparison">
+  <div class="comp-orb"></div>
+  <div class="wrap">
+    <div class="comp-hd">
+      <span class="eyebrow">The Core Difference</span>
+      <h2>Synthesis over retrieval.</h2>
+      <p>Everyone treated company knowledge as a retrieval problem. We treated it as a synthesis problem.</p>
+    </div>
+    <div class="vs-grid">
+      <div class="vs-panel left">
+        <div class="vs-pill std">Industry Standard</div>
+        <h3>Retrieval</h3>
+        <ul class="vs-list">
+          <li><span class="vi bad">✕</span>Finds the closest-matching document and returns it confidently</li>
+          <li><span class="vi bad">✕</span>Cannot tell when a document describes aspiration instead of reality</li>
+          <li><span class="vi bad">✕</span>Breaks when two sources contradict each other</li>
+          <li><span class="vi bad">✕</span>Cannot carry the institutional judgment a senior rep builds over years</li>
+        </ul>
+      </div>
+      <div class="vs-center">
+        <div class="vs-badge">VS</div>
+      </div>
+      <div class="vs-panel right">
+        <div class="vs-pill pg">Process Graph</div>
+        <h3>Synthesis</h3>
+        <ul class="vs-list">
+          <li><span class="vi good">✓</span>Knows how your company actually operates, not just what its documents say</li>
+          <li><span class="vi good">✓</span>Knows when a question needs routing, not answering</li>
+          <li><span class="vi good">✓</span>Documents conflicts between sources instead of hiding them</li>
+          <li><span class="vi good">✓</span>Gets more accurate the longer your company uses it</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ WHAT IS IT ═══ -->
+<section id="what">
+  <div class="wrap">
+    <span class="eyebrow">What Process Graph Is</span>
+    <h2>Your processes,<br/>encoded for agents.</h2>
+    <p class="lead">A structured, maintained knowledge base that encodes how your company operates. The proposal page connects to the approval page, which connects to the discount authority table, which links back to your ICP definition.</p>
+    <span class="reality-note">Not how it is supposed to operate. How it actually does.</span>
+    <div class="tag-cloud">
+      <span class="tag"><span class="dot"></span>ICP &amp; Qualification</span>
+      <span class="tag"><span class="dot"></span>Proposal &amp; Approval Flows</span>
+      <span class="tag"><span class="dot"></span>Pricing Logic</span>
+      <span class="tag"><span class="dot"></span>Discount Authority Chain</span>
+      <span class="tag"><span class="dot"></span>Competitive Positioning</span>
+      <span class="tag"><span class="dot"></span>Customer Journey</span>
+      <span class="tag"><span class="dot"></span>Escalation Rules</span>
+      <span class="tag"><span class="dot"></span>POC Process</span>
+      <span class="tag"><span class="dot"></span>Champion Identification</span>
+      <span class="tag"><span class="dot"></span>Objection Handling</span>
+      <span class="tag"><span class="dot"></span>Churn Risk Signals</span>
+      <span class="tag"><span class="dot"></span>Renewal Playbook</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ UNLOCKS ═══ -->
+<section id="unlocks">
+  <div class="wrap">
+    <div class="unlocks-hd">
+      <span class="eyebrow">What This Unlocks</span>
+      <h2>Agents that act correctly,<br/>not just confidently.</h2>
+      <p>When agents operate from Process Graph, they behave differently from agents that simply search documents.</p>
+    </div>
+    <div class="unlock-cards">
+      <div class="unlock-card">
+        <div class="u-num">01</div>
+        <h3>Routes. Does not guess.</h3>
+        <p>An agent operating from Process Graph knows when a question is sensitive. It routes to legal or a senior rep rather than answering confidently from a document that is two years out of date.</p>
+        <div class="callout">
+          "Will this data retention policy cover the customer's scenario?" routes to legal. Not to a retrieved document.
+        </div>
+      </div>
+      <div class="unlock-card">
+        <div class="u-num">02</div>
+        <h3>Updates instantly, everywhere.</h3>
+        <p>When RevOps changes the ICP, every Oliv agent reflects that change. No stale playbooks. No rep's agent working from old qualification criteria. One update, consistent across the org.</p>
+        <div class="callout">
+          ICP changes propagate to every agent in your org within minutes.
+        </div>
+      </div>
+      <div class="unlock-card">
+        <div class="u-num">03</div>
+        <h3>No ramp time.</h3>
+        <p>A new AE's agent operates from the same foundational knowledge as your most senior rep's agent. The 6-month ramp still applies to the human. The agent does not need it.</p>
+        <div class="callout">
+          Day one effectiveness, without waiting for the agent to learn your company the hard way.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ LAYERS ═══ -->
+<section id="layers">
+  <div class="wrap">
+    <div class="layers-hd">
+      <span class="eyebrow">How It Works</span>
+      <h2>Maintained by Oliv.<br/>Used by every agent.</h2>
+      <p>Process Graph runs as three layers. Each one does a different job.</p>
+    </div>
+    <div class="layer-cards">
+      <div class="layer-card">
+        <div class="layer-num">Layer 01</div>
+        <div class="layer-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#996aff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </div>
+        <h3>Global Handbook</h3>
+        <p>Shared across every agent in your org. Company ICP, approval flows, pricing logic, competitive positioning. When RevOps updates the ICP, every agent reflects that change immediately and consistently.</p>
+        <span class="scope">Org-wide · Shared</span>
+      </div>
+      <div class="layer-card">
+        <div class="layer-num">Layer 02</div>
+        <div class="layer-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#996aff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+          </svg>
+        </div>
+        <h3>Agent Context</h3>
+        <p>Each specialist agent carries only what it needs. The Proposal Agent holds the full approval playbook. The Prospector holds qualifying criteria. The Deal Agent holds competitive dynamics.</p>
+        <span class="scope">Per-agent · Focused</span>
+      </div>
+      <div class="layer-card">
+        <div class="layer-num">Layer 03</div>
+        <div class="layer-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#996aff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <h3>Personal Memory</h3>
+        <p>Private to each rep. Current accounts, focus areas, working style. Maintained by their own agent and visible only to them.</p>
+        <span class="scope">Private · Per-rep</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ MOAT ═══ -->
+<section id="moat">
+  <div class="moat-orb"></div>
+  <div class="wrap">
+    <div class="moat-inner">
+      <span class="eyebrow" style="margin-bottom:48px;">Why It Compounds</span>
+      <span class="moat-dim">Most AI tools search your company.</span>
+      <span class="moat-bright">Oliv knows your company.</span>
+      <div class="moat-rule"></div>
+      <p class="moat-body">Process Graph is not a feature that gets switched on. It is a practice that gets more accurate over time. As your company operates, as deals close, as processes evolve, the handbook updates. Companies that build this now will have agents that behave like experienced hires from day one. That gap compounds in your favour.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section id="cta">
+  <div class="cta-fill"></div>
+  <div class="cta-line-top"></div>
+  <div class="wrap">
+    <div class="cta-inner">
+      <span class="cta-kicker">Don't take our word for it, test it with your own data.</span>
+      <h2>Oliv works with your data<br/>exactly as it is.</h2>
+      <p>No cleanup sprint. No CRM audit. Just accurate activity mapping from day one.</p>
+      <div class="cta-btns">
+        <a href="#" class="btn btn-purple btn-lg">Book a 7m chat</a>
+        <a href="#" class="btn btn-outline btn-lg">Try in sandbox</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <a href="#" class="f-logo">Oliv</a>
+  <span class="f-copy">© 2026 Oliv.ai. All rights reserved.</span>
+</footer>
+
+</body>
+</html>
